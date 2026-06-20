@@ -10,11 +10,14 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import ChatSidebar from "@/components/ChatSidebar";
 import SystemPromptDialog from "@/components/SystemPromptDialog";
+import AnimatedBackground from "@/components/AnimatedBackground";
 
 export default function Chat() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
+  const [selectedConversationId, setSelectedConversationId] = useState<
+    number | null
+  >(null);
   const [messageInput, setMessageInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showSystemPromptDialog, setShowSystemPromptDialog] = useState(false);
@@ -22,7 +25,11 @@ export default function Chat() {
   const utils = trpc.useUtils();
 
   // Fetch conversations list
-  const { data: conversations = [], isLoading: isLoadingConversations, error: conversationsError } = trpc.chat.listConversations.useQuery();
+  const {
+    data: conversations = [],
+    isLoading: isLoadingConversations,
+    error: conversationsError,
+  } = trpc.chat.listConversations.useQuery();
 
   // Show error toast for conversations fetch
   useEffect(() => {
@@ -32,7 +39,11 @@ export default function Chat() {
   }, [conversationsError]);
 
   // Fetch current conversation with messages
-  const { data: conversationData, isLoading: isLoadingConversation, error: conversationError } = trpc.chat.getConversation.useQuery(
+  const {
+    data: conversationData,
+    isLoading: isLoadingConversation,
+    error: conversationError,
+  } = trpc.chat.getConversation.useQuery(
     { conversationId: selectedConversationId! },
     { enabled: !!selectedConversationId }
   );
@@ -148,7 +159,7 @@ export default function Chat() {
       if (previousData) {
         utils.chat.listConversations.setData(
           undefined,
-          previousData.filter((c) => c.id !== conversationId)
+          previousData.filter(c => c.id !== conversationId)
         );
       }
 
@@ -176,7 +187,8 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-transparent">
+      <AnimatedBackground density={45} />
       {/* Sidebar */}
       <ChatSidebar
         conversations={conversations}
@@ -187,7 +199,9 @@ export default function Chat() {
         onConversationUpdated={() => {
           utils.chat.listConversations.invalidate();
           if (selectedConversationId) {
-            utils.chat.getConversation.invalidate({ conversationId: selectedConversationId });
+            utils.chat.getConversation.invalidate({
+              conversationId: selectedConversationId,
+            });
           }
         }}
       />
@@ -197,13 +211,14 @@ export default function Chat() {
         {selectedConversationId && conversationData ? (
           <>
             {/* Header */}
-            <div className="border-b border-border bg-card px-6 py-4 flex items-center justify-between">
+            <div className="border-b border-border bg-card/70 backdrop-blur-md px-6 py-4 flex items-center justify-between">
               <div>
                 <h1 className="text-xl font-semibold text-foreground">
                   {conversationData.conversation.title}
                 </h1>
                 <p className="text-xs text-foreground/50 mt-1">
-                  Context window: {conversationData.conversation.contextWindowSize} tokens
+                  Context window:{" "}
+                  {conversationData.conversation.contextWindowSize} tokens
                 </p>
               </div>
               <button
@@ -227,10 +242,10 @@ export default function Chat() {
                   </div>
                 </div>
               ) : (
-                conversationData.messages.map((msg) => (
+                conversationData.messages.map(msg => (
                   <div
                     key={msg.id}
-                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                    className={`flex animate-fade-in-up ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                   >
                     <div
                       className={`message-bubble ${
@@ -269,8 +284,8 @@ export default function Chat() {
               <div className="flex gap-3">
                 <Input
                   value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  onKeyDown={(e) => {
+                  onChange={e => setMessageInput(e.target.value)}
+                  onKeyDown={e => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
                       handleSendMessage();
@@ -307,7 +322,10 @@ export default function Chat() {
             <p className="text-foreground/60 mb-6">
               Create a new conversation or select one from the sidebar
             </p>
-            <Button onClick={handleCreateConversation} className="btn-refined btn-refined-primary">
+            <Button
+              onClick={handleCreateConversation}
+              className="btn-refined btn-refined-primary"
+            >
               <Plus className="w-4 h-4 mr-2" />
               New Conversation
             </Button>
