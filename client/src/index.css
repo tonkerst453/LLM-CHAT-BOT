@@ -76,6 +76,11 @@
   --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.623 0.214 259.815);
+  /* RGB triplet used by the animated background canvas + glow effects. */
+  --bg-particle: 37, 99, 235;
+  --bg-aurora-1: rgba(59, 130, 246, 0.16);
+  --bg-aurora-2: rgba(99, 102, 241, 0.14);
+  --bg-aurora-3: rgba(14, 165, 233, 0.12);
 }
 
 .dark {
@@ -94,7 +99,7 @@
   --muted: oklch(0.274 0.006 286.033);
   --muted-foreground: oklch(0.705 0.015 286.067);
   --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
+  --accent-foreground: oklch(0.92 0.005 65);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
@@ -108,9 +113,13 @@
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.85 0.005 65);
   --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.488 0.243 264.376);
+  --bg-particle: 96, 165, 250;
+  --bg-aurora-1: rgba(37, 99, 235, 0.22);
+  --bg-aurora-2: rgba(99, 102, 241, 0.18);
+  --bg-aurora-3: rgba(14, 165, 233, 0.16);
 }
 
 @layer base {
@@ -286,5 +295,164 @@
 
   .config-textarea {
     @apply w-full bg-background border border-border rounded-lg px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200;
+  }
+}
+
+/* =========================================================================
+   Motion: animated background, button micro-interactions, entrances
+   ========================================================================= */
+
+@keyframes aurora-drift {
+  0% {
+    background-position:
+      0% 50%,
+      100% 50%,
+      50% 0%;
+  }
+  50% {
+    background-position:
+      100% 50%,
+      0% 50%,
+      50% 100%;
+  }
+  100% {
+    background-position:
+      0% 50%,
+      100% 50%,
+      50% 0%;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes btn-shine {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--bg-particle), 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(var(--bg-particle), 0);
+  }
+}
+
+@layer components {
+  /* Slowly drifting multi-radial aurora gradient backdrop. */
+  .bg-aurora {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(
+        40rem 40rem at 0% 0%,
+        var(--bg-aurora-1),
+        transparent 60%
+      ),
+      radial-gradient(
+        35rem 35rem at 100% 20%,
+        var(--bg-aurora-2),
+        transparent 60%
+      ),
+      radial-gradient(
+        45rem 45rem at 50% 100%,
+        var(--bg-aurora-3),
+        transparent 60%
+      );
+    background-size:
+      200% 200%,
+      200% 200%,
+      200% 200%;
+    animation: aurora-drift 24s ease-in-out infinite;
+  }
+
+  /* Entrance helpers. */
+  .animate-fade-in-up {
+    animation: fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-float {
+    animation: float-soft 6s ease-in-out infinite;
+  }
+
+  /* Animated primary button: hover lift, soft glow, sliding sheen. */
+  .btn-refined {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease,
+      background-color 0.2s ease;
+  }
+
+  .btn-refined::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.45),
+      transparent
+    );
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .btn-refined:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .btn-refined-primary:hover:not(:disabled) {
+    box-shadow:
+      0 8px 24px -6px rgba(var(--bg-particle), 0.55),
+      0 0 0 1px rgba(var(--bg-particle), 0.25);
+  }
+
+  .btn-refined:hover:not(:disabled)::after {
+    opacity: 1;
+    animation: btn-shine 0.9s ease;
+  }
+
+  .btn-refined:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-aurora,
+  .animate-fade-in-up,
+  .animate-float,
+  .btn-refined::after {
+    animation: none !important;
   }
 }

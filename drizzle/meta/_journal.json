@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "5",
-      "when": 1781947416283,
-      "tag": "0000_colossal_celestials",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "5",
-      "when": 1781947689868,
-      "tag": "0001_dizzy_psynapse",
+      "when": 1781965067713,
+      "tag": "0000_equal_gamma_corps",
       "breakpoints": true
     }
   ]

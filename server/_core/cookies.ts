@@ -39,10 +39,15 @@ export function getSessionCookieOptions(
   //       ? hostname
   //       : undefined;
 
+  // Browsers reject `SameSite=None` cookies that are not also `Secure`, which
+  // breaks session persistence when running locally over plain HTTP. Fall back
+  // to `Lax` (which works without Secure) whenever the request is not secure.
+  const secure = isSecureRequest(req);
+
   return {
     httpOnly: true,
     path: "/",
-    sameSite: "none",
-    secure: isSecureRequest(req),
+    sameSite: secure ? "none" : "lax",
+    secure,
   };
 }
